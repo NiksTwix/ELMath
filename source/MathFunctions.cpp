@@ -380,6 +380,180 @@ namespace Math
     {
         return Vector4(std::abs(v.x), std::abs(v.y), std::abs(v.z), std::abs(v.w));
     }
+    std::vector<Vector4> FromStringToV4(std::string data, char delimiter)
+    {
+        std::vector<Vector4> result;
+
+        Vector4 current;
+        int component_index = 0;   // 0-x, 1-y, 2-z, 3-w
+        std::string current_number = "";
+        bool was_decimal_point = false;
+        bool has_digits = false;
+
+        for (size_t i = 0; i < data.size(); i++)
+        {
+            char c = data[i];
+
+            if (c == delimiter)
+            {
+                if (!current_number.empty() && has_digits)
+                {
+                    float value = std::stof(current_number);
+
+                    if (component_index == 0) current.x = value;
+                    else if (component_index == 1) current.y = value;
+                    else if (component_index == 2) current.z = value;
+                    else if (component_index == 3) current.w = value;
+                    component_index++;
+
+                    // Когда собрали все 4 компонента - сохраняем вектор
+                    if (component_index == 4)
+                    {
+                        result.push_back(current);
+                        current = Vector4();
+                        component_index = 0;
+                    }
+                }
+
+                current_number.clear();
+                was_decimal_point = false;
+                has_digits = false;
+                continue;
+            }
+
+            // Обработка цифр, точки и знака минус
+            if (std::isdigit(c))
+            {
+                current_number.push_back(c);
+                has_digits = true;
+            }
+            else if (c == '.' && !was_decimal_point)
+            {
+                current_number.push_back(c);
+                was_decimal_point = true;
+            }
+            else if (c == '-' && current_number.empty())
+            {
+                current_number.push_back(c);
+            }
+            else
+            {
+                // Некорректный символ - пропускаем до следующего разделителя
+                for (; i < data.size(); i++)
+                {
+                    if (data[i] == delimiter)
+                    {
+                        i--;
+                        break;
+                    }
+                }
+                current_number.clear();
+                was_decimal_point = false;
+                has_digits = false;
+            }
+        }
+
+        // Обработка последнего числа в строке
+        if (!current_number.empty() && has_digits)
+        {
+            float value = std::stof(current_number);
+
+            if (component_index == 0) current.x = value;
+            else if (component_index == 1) current.y = value;
+            else if (component_index == 2) current.z = value;
+            else if (component_index == 3) current.z = value;
+            // Добавляем вектор, даже если собрали не все 4 компонента
+            result.push_back(current);
+        }
+
+        return result;
+    }
+    std::vector<Vector2> FromStringToV2(std::string data, char delimiter)
+    {
+        std::vector<Vector2> result;
+
+        Vector2 current;
+        int component_index = 0;   // 0-x, 1-y
+        std::string current_number = "";
+        bool was_decimal_point = false;
+        bool has_digits = false;
+
+        for (size_t i = 0; i < data.size(); i++)
+        {
+            char c = data[i];
+
+            if (c == delimiter)
+            {
+                if (!current_number.empty() && has_digits)
+                {
+                    float value = std::stof(current_number);
+
+                    if (component_index == 0) current.x = value;
+                    else if (component_index == 1) current.y = value;
+
+                    component_index++;
+
+                    // Когда собрали все 2 компонента - сохраняем вектор
+                    if (component_index == 2)
+                    {
+                        result.push_back(current);
+                        current = Vector2();
+                        component_index = 0;
+                    }
+                }
+
+                current_number.clear();
+                was_decimal_point = false;
+                has_digits = false;
+                continue;
+            }
+
+            // Обработка цифр, точки и знака минус
+            if (std::isdigit(c))
+            {
+                current_number.push_back(c);
+                has_digits = true;
+            }
+            else if (c == '.' && !was_decimal_point)
+            {
+                current_number.push_back(c);
+                was_decimal_point = true;
+            }
+            else if (c == '-' && current_number.empty())
+            {
+                current_number.push_back(c);
+            }
+            else
+            {
+                // Некорректный символ - пропускаем до следующего разделителя
+                for (; i < data.size(); i++)
+                {
+                    if (data[i] == delimiter)
+                    {
+                        i--;
+                        break;
+                    }
+                }
+                current_number.clear();
+                was_decimal_point = false;
+                has_digits = false;
+            }
+        }
+
+        // Обработка последнего числа в строке
+        if (!current_number.empty() && has_digits)
+        {
+            float value = std::stof(current_number);
+
+            if (component_index == 0) current.x = value;
+            else if (component_index == 1) current.y = value;
+
+            // Добавляем вектор, даже если собрали не все 3 компонента
+            result.push_back(current);
+        }
+
+        return result;
+    }
     std::vector<Vector3> FromStringToV3(const std::string& data, char delimiter)
     {
         std::vector<Vector3> result;
