@@ -84,4 +84,8 @@ namespace Math
     Vector2 Abs(const Vector2& v);
     Vector3 Abs(const Vector3& v);
     Vector4 Abs(const Vector4& v);
+
+    std::vector<Vector3> FromStringToV3(std::string data, char delimiter = ',');
+
+
 }
