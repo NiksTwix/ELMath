@@ -380,7 +380,7 @@ namespace Math
     {
         return Vector4(std::abs(v.x), std::abs(v.y), std::abs(v.z), std::abs(v.w));
     }
-    std::vector<Vector4> FromStringToV4(std::string data, char delimiter)
+    std::vector<Vector4> FromStringToV4(const std::string& data, char delimiter)
     {
         std::vector<Vector4> result;
 
@@ -468,7 +468,7 @@ namespace Math
 
         return result;
     }
-    std::vector<Vector2> FromStringToV2(std::string data, char delimiter)
+    std::vector<Vector2> FromStringToV2(const std::string& data, char delimiter)
     {
         std::vector<Vector2> result;
 
@@ -550,6 +550,70 @@ namespace Math
 
             // Добавляем вектор, даже если собрали не все 3 компонента
             result.push_back(current);
+        }
+
+        return result;
+    }
+    std::vector<int> FromStringToInt(const std::string& data, char delimiter)
+    {
+        std::vector<int> result;
+
+        if (data.empty()) {
+            return result;
+        }
+
+        std::string current_number = "";
+
+        for (size_t i = 0; i < data.size(); i++)
+        {
+            char c = data[i];
+
+            if (c == delimiter)
+            {
+                if (!current_number.empty())
+                {
+                    try {
+                        int value = std::stoi(current_number);
+                        result.push_back(value);
+                    }
+                    catch (const std::exception& e) {
+                        // Пропускаем некорректные числа
+                    }
+                }
+                current_number.clear();
+                continue;
+            }
+
+            // Обработка цифр и знака минус
+            if (std::isdigit(c) || (c == '-' && current_number.empty()))
+            {
+                current_number.push_back(c);
+            }
+            else
+            {
+                // Некорректный символ - пропускаем до следующего разделителя
+                for (; i < data.size(); i++)
+                {
+                    if (data[i] == delimiter)
+                    {
+                        i--;
+                        break;
+                    }
+                }
+                current_number.clear();
+            }
+        }
+
+        // Обработка последнего числа
+        if (!current_number.empty())
+        {
+            try {
+                int value = std::stoi(current_number);
+                result.push_back(value);
+            }
+            catch (const std::exception& e) {
+                // Пропускаем некорректное число
+            }
         }
 
         return result;
